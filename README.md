@@ -4,6 +4,9 @@ Skills for coding agents in `.agents/skills/`, with supporting scripts and refer
 
 Start rigorous work with `/clippy`. It routes the task to a playbook in `clippy/playbooks/` and applies the `principle-*` skills the playbook names. The principle skills are not invoked directly.
 
+## Why "clippy"?
+
+I called it clippy because my nickname at work is "Sergeant Clippy." I came to the company through SkillBridge, the DoD program that lets service members intern at civilian companies before they leave the military, and the name stuck. That's also why the logo is a paperclip in uniform, saluting.
 
 ## Install
 
