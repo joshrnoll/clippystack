@@ -4,7 +4,6 @@ Skills for coding agents in `.agents/skills/`, with supporting scripts and refer
 
 Start rigorous work with `/clippy`. It routes the task to a playbook in `clippy/playbooks/` and applies the `principle-*` skills the playbook names. The principle skills are not invoked directly.
 
-The Getting Things Done skills for Notion live in a separate repository, [agentic-gtd](https://github.com/joshrnoll/agentic-gtd).
 
 ## Install
 
