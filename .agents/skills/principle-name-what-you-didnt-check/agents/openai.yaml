@@ -1,0 +1,4 @@
+interface:
+  display_name: "Name What You Didn't Check"
+policy:
+  allow_implicit_invocation: false

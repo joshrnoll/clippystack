@@ -1,0 +1,9 @@
+.worktrees/
+PLANNING.md
+TODO.md
+node_modules/
+coverage/
+.pi/
+.DS_Store
+__pycache__/
+*.pyc

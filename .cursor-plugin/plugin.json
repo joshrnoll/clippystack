@@ -1,0 +1,13 @@
+{
+  "name": "clippystack",
+  "displayName": "Clippystack",
+  "description": "Clippy and its skills and principles for rigorous engineering and SRE work with coding agents.",
+  "version": "1.0.0",
+  "license": "MIT",
+  "author": {
+    "name": "Josh Noll"
+  },
+  "repository": "https://github.com/joshrnoll/clippystack",
+  "logo": "assets/logo.png",
+  "skills": "./.agents/skills/"
+}

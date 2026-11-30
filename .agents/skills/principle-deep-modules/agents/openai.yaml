@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Modules"
+policy:
+  allow_implicit_invocation: false

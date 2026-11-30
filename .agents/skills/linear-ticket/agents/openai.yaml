@@ -1,0 +1,4 @@
+interface:
+  display_name: "Linear Ticket"
+policy:
+  allow_implicit_invocation: false

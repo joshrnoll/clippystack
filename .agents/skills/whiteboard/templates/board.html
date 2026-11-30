@@ -1,0 +1,199 @@
+<!--
+  Whiteboard board: a content file for html-page's build_page.py.
+
+  Keep the <style> block and the <defs> as they are. Replace everything marked EXAMPLE with
+  your own board. The example follows two ways to import a CSV into a fictional kite catalog.
+  It shows every element the skill uses: lane headers, trigger boxes, a merge into a shared
+  core, a fork, a full-width shared step, numbered steps, red failure notes, a split outcome
+  box, and sticky notes.
+-->
+<style>
+  :root {
+    --handfont: "Chalkboard SE", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+    --markerfont: "Marker Felt", "Chalkboard SE", "Segoe Print", "Comic Sans MS", cursive;
+    --lane-1: var(--cat-1);
+    --lane-2: var(--cat-2);
+    --lane-3: var(--cat-3);
+  }
+  body { max-width: 860px; padding: 32px 20px 64px; }
+
+  .board svg { width: 100%; height: auto; display: block; }
+  .board svg text { font-family: var(--handfont); fill: var(--fg); }
+  .board .title { font-family: var(--markerfont); font-size: 26px; text-anchor: middle; fill: var(--heading); }
+  .board .lane { font-family: var(--markerfont); font-size: 19px; text-anchor: middle; letter-spacing: .5px; }
+  .board .big { font-family: var(--markerfont); font-size: 21px; text-anchor: middle; fill: var(--heading); }
+  .board .step { font-family: var(--markerfont); font-size: 17px; text-anchor: middle; fill: var(--heading); }
+  .board .h { font-size: 15px; text-anchor: middle; font-weight: 700; }
+  .board .s { font-size: 12.5px; text-anchor: middle; fill: var(--muted); }
+  .board .ink { fill: var(--fg); }
+  .board .note { font-size: 12.5px; text-anchor: middle; font-style: italic; fill: var(--muted); }
+  .board .id { font-family: var(--monofont); font-size: 11.5px; text-anchor: middle; }
+  .board .bad { font-size: 12.5px; text-anchor: middle; fill: var(--danger); }
+
+  /* Lane color: add l1, l2 or l3 to a lane header, id, box or line. */
+  .board text.l1 { fill: var(--lane-1); } .board text.l2 { fill: var(--lane-2); } .board text.l3 { fill: var(--lane-3); }
+
+  /* The rough filter wobbles shapes. Never put text inside the filtered group. */
+  .board .rough { filter: url(#rough); }
+  .board .bx { fill: none; stroke: var(--fg); stroke-width: 2.2; }
+  .board .bx.core { stroke-width: 3; fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .board .bx.l1 { stroke: var(--lane-1); fill: color-mix(in srgb, var(--lane-1) 9%, transparent); }
+  .board .bx.l2 { stroke: var(--lane-2); fill: color-mix(in srgb, var(--lane-2) 9%, transparent); }
+  .board .bx.l3 { stroke: var(--lane-3); fill: color-mix(in srgb, var(--lane-3) 9%, transparent); }
+  .board .ln { fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; }
+  .board .ln.l1 { stroke: var(--lane-1); } .board .ln.l2 { stroke: var(--lane-2); } .board .ln.l3 { stroke: var(--lane-3); }
+  .board .thin { stroke-width: 1.6; }
+  .board .dashed { stroke-dasharray: 4 5; }
+
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 4px 6px; }
+  @media (max-width: 640px) { .notes { grid-template-columns: 1fr; } }
+  .sticky {
+    font-family: var(--handfont); font-size: 15px; line-height: 1.45; padding: 16px;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--warn) 16%, var(--surface));
+    box-shadow: 0 3px 8px color-mix(in srgb, black 18%, transparent);
+  }
+  .sticky:nth-child(4n+1) { transform: rotate(-1.2deg); }
+  .sticky:nth-child(4n+2) { transform: rotate(0.9deg); }
+  .sticky:nth-child(4n+3) { transform: rotate(0.6deg); }
+  .sticky:nth-child(4n+4) { transform: rotate(-0.8deg); }
+  .sticky h4 { font-family: var(--markerfont); font-size: 18px; font-weight: 400; margin: 0 0 6px; color: var(--heading); }
+  .sticky p { margin: 0 0 6px; } .sticky p:last-child { margin: 0; }
+  .sticky code { font-size: 12px; white-space: nowrap; }
+  .sticky .l1 { color: var(--lane-1); font-weight: 700; }
+  .sticky .l2 { color: var(--lane-2); font-weight: 700; }
+  .sticky .l3 { color: var(--lane-3); font-weight: 700; }
+</style>
+
+<div class="board">
+<!-- EXAMPLE: replace the aria-label and set the viewBox height to the bottom of the last row plus about 12. -->
+<svg viewBox="0 0 720 896" role="img" aria-label="Fictional Acme kite catalog import. A schedule and a manual upload both load, check, and file a CSV, then report the result.">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="3.2"/>
+    </filter>
+    <marker id="a0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill: var(--fg)"/></marker>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill: var(--lane-1)"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill: var(--lane-2)"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill: var(--lane-3)"/></marker>
+  </defs>
+
+  <!-- EXAMPLE starts here. Shapes go in the .rough group, text goes after it. -->
+  <g class="rough">
+    <path class="ln l1 thin" d="M120 80 Q180 84 240 79"/>
+    <path class="ln l2 thin" d="M455 80 Q540 85 625 79"/>
+
+    <rect class="bx l1" x="40" y="112" width="280" height="56" rx="10"/>
+    <rect class="bx l1" x="40" y="194" width="280" height="56" rx="10"/>
+    <rect class="bx l2" x="400" y="112" width="280" height="56" rx="10"/>
+    <rect class="bx l2" x="400" y="194" width="280" height="56" rx="10"/>
+    <path class="ln l1" d="M180 168 V190" marker-end="url(#a1)"/>
+    <path class="ln l2" d="M540 168 V190" marker-end="url(#a2)"/>
+
+    <path class="ln l1" d="M180 302 Q185 332 296 340" marker-end="url(#a1)"/>
+    <path class="ln l2" d="M540 302 Q535 332 424 340" marker-end="url(#a2)"/>
+
+    <rect class="bx core" x="200" y="342" width="320" height="58" rx="12"/>
+    <rect class="bx thin" x="205" y="347" width="310" height="48" rx="9" style="opacity:.45"/>
+
+    <path class="ln" d="M360 400 V418 H180 V456" marker-end="url(#a0)"/>
+    <path class="ln" d="M360 418 H540 V456" marker-end="url(#a0)"/>
+
+    <rect class="bx l1" x="40" y="460" width="280" height="68" rx="10"/>
+    <rect class="bx l2" x="400" y="460" width="280" height="68" rx="10"/>
+    <path class="ln l1" d="M180 528 V576" marker-end="url(#a1)"/>
+    <path class="ln l2" d="M540 528 V576" marker-end="url(#a2)"/>
+
+    <rect class="bx" x="40" y="580" width="640" height="76" rx="12"/>
+    <rect class="bx thin" x="58" y="608" width="186" height="36" rx="8"/>
+    <rect class="bx thin" x="267" y="608" width="186" height="36" rx="8"/>
+    <rect class="bx thin" x="476" y="608" width="186" height="36" rx="8"/>
+    <path class="ln thin" d="M246 626 H263" marker-end="url(#a0)"/>
+    <path class="ln thin" d="M455 626 H472" marker-end="url(#a0)"/>
+    <path class="ln l1" d="M180 656 V698" marker-end="url(#a1)"/>
+    <path class="ln l2" d="M540 656 V698" marker-end="url(#a2)"/>
+
+    <rect class="bx l1" x="40" y="702" width="280" height="74" rx="10"/>
+    <rect class="bx l2" x="400" y="702" width="280" height="74" rx="10"/>
+    <path class="ln l1" d="M180 776 V816" marker-end="url(#a1)"/>
+    <path class="ln l2" d="M540 776 V816" marker-end="url(#a2)"/>
+
+    <rect class="bx" x="40" y="820" width="640" height="64" rx="12"/>
+    <path class="ln thin dashed" d="M360 830 V874"/>
+  </g>
+
+  <text class="title" x="360" y="34">How does Acme import its kite catalog?</text>
+  <text class="lane l1" x="180" y="74">SCHEDULED</text>
+  <text class="note" x="180" y="96">imports from a sample feed</text>
+  <text class="lane l2" x="540" y="74">MANUAL</text>
+  <text class="note" x="540" y="96">imports a file from the demo form</text>
+
+  <text class="h" x="180" y="136">Calendar timer</text>
+  <text class="s" x="180" y="156">every Monday at 09:00 UTC</text>
+  <text class="h" x="180" y="218">Schedule handler</text>
+  <text class="s" x="180" y="238">passes the feed path to the importer</text>
+  <text class="h" x="540" y="136">CSV upload form</text>
+  <text class="s" x="540" y="156">a demo user selects a file</text>
+  <text class="h" x="540" y="218">Upload handler</text>
+  <text class="s" x="540" y="238">passes the upload ID to the importer</text>
+
+  <text class="id l1" x="180" y="274">feed-&lt;date&gt;</text>
+  <text class="note" x="180" y="292">one run ID per scheduled date</text>
+  <text class="id l2" x="540" y="274">upload-&lt;number&gt;</text>
+  <text class="note" x="540" y="292">one run ID per upload</text>
+
+  <text class="big" x="360" y="370">Acme catalog importer</text>
+  <text class="s" x="360" y="389">fictional example</text>
+
+  <text class="step" x="360" y="447">① load the CSV</text>
+  <text class="h" x="180" y="484">Read the sample feed</text>
+  <text class="s" x="180" y="503">copy the latest kite catalog CSV</text>
+  <text class="s" x="180" y="520">save a snapshot for this run</text>
+  <text class="h" x="540" y="484">Read the uploaded file</text>
+  <text class="s" x="540" y="503">use the upload ID to find the CSV</text>
+  <text class="s" x="540" y="520">allow up to 100 rows</text>
+
+  <text class="step" x="360" y="566">② check the rows, same for both</text>
+  <text class="s" x="360" y="598">CSV validation</text>
+  <text class="s ink" x="151" y="631">read the header</text>
+  <text class="s ink" x="360" y="631">check kite IDs</text>
+  <text class="s ink" x="569" y="631">count invalid rows</text>
+
+  <text class="step" x="360" y="686">③ file the CSV</text>
+  <text class="h" x="180" y="726">Archive the feed snapshot</text>
+  <text class="s" x="180" y="745">import rows and keep the CSV</text>
+  <text class="bad" x="180" y="765">✗ send invalid CSV to the review folder</text>
+  <text class="h" x="540" y="726">Remove the temporary upload</text>
+  <text class="s" x="540" y="745">import rows and delete the CSV</text>
+  <text class="bad" x="540" y="765">✗ discard the invalid CSV</text>
+
+  <text class="step" x="360" y="806">④ report</text>
+  <text class="h" x="200" y="847">Catalog history</text>
+  <text class="s" x="200" y="867">record the run ID and result</text>
+  <text class="h" x="520" y="847">CSV report</text>
+  <text class="s" x="520" y="867">save row counts and validation errors</text>
+  <!-- EXAMPLE ends here. -->
+</svg>
+
+<div class="notes">
+  <!-- EXAMPLE sticky notes: one to four. -->
+  <div class="sticky">
+    <h4>Where to edit</h4>
+    <p>Set the <span class="l1">scheduled</span> feed path in <code>demo-catalog.yml</code>.</p>
+    <p>Set the <span class="l2">manual</span> row limit in <code>demo-upload.yml</code>.</p>
+  </div>
+  <div class="sticky">
+    <h4>Duplicate kite IDs</h4>
+    <p>The importer rejects a CSV that lists the same kite ID twice.</p>
+  </div>
+  <div class="sticky">
+    <h4>Upload limit</h4>
+    <p>Split a catalog with more than 100 rows into smaller files before uploading.</p>
+  </div>
+  <div class="sticky">
+    <h4>Sample input</h4>
+    <p>Use <code>demo-kites.csv</code> to try either path.</p>
+  </div>
+</div>
+</div>

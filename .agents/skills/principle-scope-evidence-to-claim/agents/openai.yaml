@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scope Evidence to the Claim"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SRE Config"
+policy:
+  allow_implicit_invocation: false

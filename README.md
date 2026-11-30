@@ -1,0 +1,38 @@
+# Clippystack
+
+Skills for coding agents in `.agents/skills/`, with supporting scripts and references. Some skills require additional tools or local configuration; see each `SKILL.md`.
+
+Start rigorous work with `/clippy`. It routes the task to a playbook in `clippy/playbooks/` and applies the `principle-*` skills the playbook names. The principle skills are not invoked directly.
+
+The Getting Things Done skills for Notion live in a separate repository, [agentic-gtd](https://github.com/joshrnoll/agentic-gtd).
+
+## Install
+
+Skills reference each other by path, so install all of them.
+
+### Claude Code, Codex, pi, and OpenCode
+
+Requires Node.js and Git. Use the [Skills CLI](https://github.com/vercel-labs/skills) to install every skill for Claude Code, Codex, pi, and OpenCode:
+
+```sh
+npx skills add https://github.com/joshrnoll/clippystack.git --global --skill '*' --agent claude-code codex pi opencode -y
+```
+
+Run the same command to update installed skills. Omit `--global` to install into the current project, or replace `'*'` with a skill name to install one skill.
+
+### Cursor team marketplace
+
+On a Teams or Enterprise plan, a team admin imports this repository as a team marketplace.
+
+1. Open **Dashboard -> Plugins & MCPs**.
+2. Under **Team Marketplaces**, select **Add Marketplace**.
+3. Select **Import from Repo** and paste the repository URL.
+4. Review the `clippystack` plugin, choose who can install it, and save.
+
+Teammates then install the plugin from **Customize**. Teams can also turn on **Serve marketplace from Cursor** to distribute the plugin through Cursor.
+
+### Local install
+
+Copy or clone this repository into `~/.cursor/plugins/local/clippystack`. Cursor skips a symlink that points at a checkout outside that folder, so use a real copy. Reload the window, then confirm the skills in **Customize**.
+
+On Enterprise, an admin turns on **Allow Local Plugin Imports** under **Dashboard -> Settings -> Security & Identity -> Marketplace and Plugins**. When a marketplace plugin with the same name is already installed, Cursor uses the marketplace copy.

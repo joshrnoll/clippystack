@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Stacked PRs"
+policy:
+  allow_implicit_invocation: false

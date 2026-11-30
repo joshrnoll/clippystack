@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delegate for Efficiency"
+policy:
+  allow_implicit_invocation: false

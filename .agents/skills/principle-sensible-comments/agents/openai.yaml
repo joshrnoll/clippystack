@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sensible Comments"
+policy:
+  allow_implicit_invocation: false

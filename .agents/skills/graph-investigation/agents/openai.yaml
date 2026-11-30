@@ -1,0 +1,4 @@
+interface:
+  display_name: "Graph Investigation"
+policy:
+  allow_implicit_invocation: false

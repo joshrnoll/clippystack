@@ -1,0 +1,4 @@
+interface:
+  display_name: "The Interface Is the Test Surface"
+policy:
+  allow_implicit_invocation: false

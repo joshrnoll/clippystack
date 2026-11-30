@@ -1,0 +1,286 @@
+<!--
+  Shared page template (Sepia Night / Warm Paper). Built by the html-page skill.
+
+  scripts/build_page.py replaces the CONTENT marker with the page's body HTML and
+  builds one of three targets: local (a standalone document), artifact (a body
+  fragment for the claude.ai Artifact tool), or inline (a document that takes its
+  colors and fonts from a host that renders HTML in the conversation). Each
+  "only:" region is kept for the listed targets and removed for the others.
+-->
+<!-- only:local,artifact -->
+<script>
+  (function () {
+    // ?mode=light or ?mode=dark wins over the saved choice, so a screenshot can pick a mode.
+    var mode = null;
+    try {
+      mode = new URLSearchParams(location.search).get("mode");
+    } catch (error) {}
+    if (mode !== "light" && mode !== "dark") {
+      try {
+        mode = localStorage.getItem("claude-artifact-mode");
+      } catch (error) {}
+    }
+    document.documentElement.setAttribute("data-mode", mode === "light" ? "light" : "dark");
+  })();
+</script>
+<style>
+  :root {
+    --measure: 92ch;
+    --fontsize: 20px;
+    --leading: 1.7;
+    --bodyfont: "Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+    --monofont: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+
+    color-scheme: dark;
+    --bg: #1c1a17;
+    --fg: #d8cdbb;
+    --heading: #f0e7d6;
+    --link: #d9a441;
+    --strong: #f0e7d6;
+    --em: #cfae7a;
+    --code-bg: #2a2620;
+    --code-fg: #e0b877;
+    --pre-bg: #14120f;
+    --pre-fg: #cabfad;
+    --pre-border: #332e26;
+    --th-bg: #262119;
+    --th-fg: #e9ba6d;
+    --border: #2c2820;
+    --border-strong: #3a352c;
+    --quote-bg: #211e19;
+    --quote-border: #d9a441;
+    --quote-fg: #c3b8a4;
+    --hr: #332e26;
+    --accent: #d9a441;
+    --muted: #9a8f7e;
+    --surface: #24211c;
+    --ok: #7fb58a;
+    --warn: #e0b04a;
+    --danger: #e0645a;
+    --cat-1: #6fa8dc;
+    --cat-2: #5cc2b0;
+    --cat-3: #b79cdb;
+    --cat-4: #e08f62;
+    --cat-5: #c9b458;
+    --cat-6: #d77ca0;
+  }
+
+  :root[data-mode="light"] {
+    color-scheme: light;
+    --bg: #f4efe6;
+    --fg: #33302b;
+    --heading: #26231e;
+    --link: #9a5b2e;
+    --strong: #1f1c17;
+    --em: #6b4a2b;
+    --code-bg: #e8dfcf;
+    --code-fg: #7a3f1d;
+    --pre-bg: #2b2822;
+    --pre-fg: #e5ddcd;
+    --pre-border: transparent;
+    --th-bg: #e8dfcf;
+    --th-fg: #3a352c;
+    --border: #ddd3c2;
+    --border-strong: #cdbfa6;
+    --quote-bg: #ece4d5;
+    --quote-border: #b98a4e;
+    --quote-fg: #4a4237;
+    --hr: #ddd3c2;
+    --accent: #9a5b2e;
+    --muted: #6b6255;
+    --surface: #ece4d5;
+    --ok: #2f7a45;
+    --warn: #9a6a12;
+    --danger: #b3362b;
+    --cat-1: #2f62a8;
+    --cat-2: #1f7f6e;
+    --cat-3: #7a4fae;
+    --cat-4: #a8572a;
+    --cat-5: #7a6a12;
+    --cat-6: #a3416b;
+  }
+
+  body {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 56px 28px 120px;
+    background: var(--bg);
+  }
+
+  #mode-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    appearance: none;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--th-bg);
+    color: var(--th-fg);
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  #mode-toggle:hover { transform: scale(1.08); border-color: var(--link); }
+</style>
+<!-- /only -->
+<!-- only:inline -->
+<style>
+  /*
+    The host sets its theme variables on :root. The template's tokens map onto
+    them, with the Sepia Night colors as fallbacks. --muted and --border share a
+    name with host variables, so :root reads the host values first and body
+    redefines the two tokens. The template's --accent is the host's --primary.
+  */
+  :root {
+    --fontsize: 16px;
+    --leading: 1.6;
+    --bodyfont: var(--font-sans, "Iowan Old Style", Charter, Georgia, "Times New Roman", serif);
+    --monofont: var(--font-mono, "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace);
+
+    --host-border: var(--border, #2c2820);
+    --surface: var(--muted, #24211c);
+    --bg: var(--background, #1c1a17);
+    --fg: var(--foreground, #d8cdbb);
+    --heading: var(--foreground, #f0e7d6);
+    --link: var(--primary, #d9a441);
+    --strong: var(--foreground, #f0e7d6);
+    --em: var(--foreground, #cfae7a);
+    --code-bg: var(--code-background, #2a2620);
+    --code-fg: var(--code-foreground, var(--foreground, #e0b877));
+    --pre-bg: var(--code-background, #14120f);
+    --pre-fg: var(--code-foreground, var(--foreground, #cabfad));
+    --pre-border: var(--host-border);
+    --th-bg: var(--secondary, #262119);
+    --th-fg: var(--secondary-foreground, #e9ba6d);
+    --border-strong: color-mix(in srgb, var(--host-border) 75%, var(--fg));
+    --quote-bg: var(--muted, #211e19);
+    --quote-border: var(--primary, #d9a441);
+    --quote-fg: var(--muted-foreground, #c3b8a4);
+    --hr: var(--host-border);
+    --accent: var(--primary, #d9a441);
+    --ok: var(--success, #7fb58a);
+    --warn: var(--warning, #e0b04a);
+    --danger: var(--destructive, #e0645a);
+    --cat-1: var(--chart-1, #6fa8dc);
+    --cat-2: var(--chart-2, #5cc2b0);
+    --cat-3: var(--chart-3, #b79cdb);
+    --cat-4: var(--chart-4, #e08f62);
+    --cat-5: var(--chart-5, #c9b458);
+    --cat-6: var(--chart-6, #d77ca0);
+  }
+
+  body {
+    --muted: var(--muted-foreground, #9a8f7e);
+    --border: var(--host-border);
+  }
+
+  /* The host draws the frame. The page adds no background, margin, padding, or column. */
+  html, body {
+    background: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+</style>
+<!-- /only -->
+<style>
+  body {
+    font-family: var(--bodyfont);
+    font-size: var(--fontsize);
+    line-height: var(--leading);
+    color: var(--fg);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
+    font-weight: 700;
+    margin: 1.8em 0 0.6em;
+    color: var(--heading);
+  }
+  h1 { font-size: 1.9em; margin-top: 0; }
+  h2 { font-size: 1.45em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border-strong); }
+  h3 { font-size: 1.18em; }
+  h4, h5, h6 { font-size: 1.02em; }
+  p { margin: 0 0 1.1em; }
+
+  a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  strong { color: var(--strong); font-weight: 700; }
+  em { color: var(--em); font-style: italic; }
+  code {
+    color: var(--code-fg);
+    background: var(--code-bg);
+    padding: 0.12em 0.4em;
+    border-radius: 5px;
+    font-size: 0.86em;
+    font-family: var(--monofont);
+  }
+
+  pre {
+    background: var(--pre-bg);
+    color: var(--pre-fg);
+    border: 1px solid var(--pre-border);
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 1.55;
+    margin: 0 0 1.3em;
+  }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: 0.92em; }
+  hr { border: 0; border-top: 1px solid var(--hr); margin: 2em 0; }
+
+  table { border-collapse: collapse; width: 100%; margin: 0 0 1.3em; font-size: 0.95em; }
+  th, td { padding: 9px 14px; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); color: var(--th-fg); font-weight: 700; border-bottom: 2px solid var(--border-strong); }
+  td { border-bottom: 1px solid var(--border); }
+
+  ul, ol { margin: 0 0 1.1em; padding-left: 1.4em; }
+  li { margin: 0.35em 0; }
+  li::marker { color: var(--quote-border); }
+
+  blockquote {
+    border-left: 3px solid var(--quote-border);
+    padding: 0.3em 1.1em;
+    margin: 0 0 1.2em;
+    color: var(--quote-fg);
+    background: var(--quote-bg);
+    border-radius: 0 8px 8px 0;
+  }
+  blockquote p:first-child { margin-top: 0.5em; }
+  blockquote p:last-child { margin-bottom: 0.5em; }
+  img { max-width: 100%; }
+</style>
+
+<!-- only:local,artifact -->
+<button id="mode-toggle" type="button" aria-label="Toggle light/dark mode"></button>
+<!-- /only -->
+
+<!-- CONTENT -->
+
+<!-- only:local,artifact -->
+<script>
+  (function () {
+    var button = document.getElementById("mode-toggle");
+    function render() {
+      var dark = document.documentElement.getAttribute("data-mode") !== "light";
+      button.textContent = dark ? "☀️" : "🌙";
+      button.title = dark ? "Switch to Warm Paper (light)" : "Switch to Sepia Night (dark)";
+    }
+    button.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-mode") !== "light";
+      var next = dark ? "light" : "dark";
+      document.documentElement.setAttribute("data-mode", next);
+      try { localStorage.setItem("claude-artifact-mode", next); } catch (error) {}
+      render();
+    });
+    render();
+  })();
+</script>
+<!-- /only -->

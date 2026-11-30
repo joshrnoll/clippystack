@@ -1,0 +1,4 @@
+interface:
+  display_name: "Two Adapters Make a Seam"
+policy:
+  allow_implicit_invocation: false

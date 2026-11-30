@@ -1,0 +1,4 @@
+interface:
+  display_name: "Observe, Don't Remediate"
+policy:
+  allow_implicit_invocation: false
