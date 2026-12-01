@@ -1,0 +1,5 @@
+interface:
+  display_name: "Blindspots"
+  short_description: "Critique a plan against the problem it should solve"
+policy:
+  allow_implicit_invocation: false
