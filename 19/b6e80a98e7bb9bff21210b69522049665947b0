@@ -1,0 +1,28 @@
+.agents/skills/clippy/SKILL.md
+  s_3b1cea771a473e::t_bc9628801e4bdb 81
+.agents/skills/plan-graph/references/plan-json.md
+  s_3b1cea771a473e::t_bc9628801e4bdb 18,20,23,60
+.agents/skills/clippy/references/plan-record.md
+  s_3b1cea771a473e::t_bc9628801e4bdb 53,75
+.agents/skills/clippy/playbooks/pathfinder.md
+  s_3b1cea771a473e::t_bc9628801e4bdb 9,18-19,21-22,24,26-27,41
+  s_3b1cea771a473e::t_7ecd16a8f03f82 20
+  s_3b1cea771a473e::t_d0252513c19ba5 23
+  s_3b1cea771a473e::t_cc7c5eb5b42fed 25,29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "19b6e80a98e7bb9bff21210b69522049665947b0",
+  "prompts": {},
+  "sessions": {
+    "s_3b1cea771a473e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23393-f748-7470-9ccb-f948211539e1",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Josh Noll <joshnoll@unstructured.io>"
+    }
+  }
+}
