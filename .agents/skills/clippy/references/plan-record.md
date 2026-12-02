@@ -50,7 +50,7 @@ The description says what the plan is now. Edit it with `patch` when the problem
 - <deadline, freeze, owning team, or risk tolerance>
 
 **Open questions**
-- <question>. <who answers it>
+- <question whose answer won't change the planned work>. <who answers it>
 
 **How this plan works**
 Every ticket with the `plan:<id>` label belongs to this plan. Each step is a sub-issue of this ticket, and blocking relations set their order. Decisions are comments on this ticket. To draw the dependency graph, ask an agent to run plan-graph on this ticket.
@@ -72,7 +72,7 @@ plan: <id>
 
 ## Steps
 
-Each step is one ticket, written with [**linear-ticket**](../../linear-ticket/SKILL.md). The step's kind is the ticket's kind. A step also has these:
+Each step is one `pr`, `ops`, or `bug` ticket, written with [**linear-ticket**](../../linear-ticket/SKILL.md). Resolve required spikes and decisions before drafting or drawing the plan. Each step has these fields:
 
 - `parentId` set to the root ticket. A step can belong to any team.
 - The `plan:<id>` label.

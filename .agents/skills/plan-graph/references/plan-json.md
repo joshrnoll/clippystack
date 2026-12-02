@@ -12,16 +12,15 @@
   "problem": "Demo users enter each kite by hand.",
   "end_state": ["Demo users can import kite records from a CSV."],
   "out_of_scope": ["Importing kite photos."],
-  "open_questions": ["Should the import include prices?"],
   "nodes": [
     {
       "id": "DEMO-2",
-      "title": "Define the catalog columns",
+      "title": "Parse the catalog CSV",
       "url": "https://example.com/issue/DEMO-2",
-      "kind": "decision",
+      "kind": "pr",
       "status": "completed",
       "assignee": "Example Reviewer",
-      "done_when": "The sample CSV has a column for each required field."
+      "done_when": "The importer reads each required column from the CSV."
     },
     {
       "id": "DEMO-3",
@@ -58,7 +57,7 @@
 | `id` | yes | The Linear identifier. A draft step has no ticket yet. Give it a short id such as `n4`. |
 | `title` | yes | The ticket title. |
 | `url` | no | The ticket URL. A node without one is a dashed draft node. |
-| `kind` | no | `pr`, `ops`, `bug`, `spike`, or `decision`, from [**linear-ticket**](../../linear-ticket/SKILL.md), or `external` for a blocker outside the plan. Never `plan`, because a root ticket isn't a node. A node without `kind` shows only its state. |
+| `kind` | no | `pr`, `ops`, `bug`, `spike`, or `decision`, from [**linear-ticket**](../../linear-ticket/SKILL.md), or `external` for a blocker outside the plan. Use `spike` and `decision` when tracing tickets or drawing older records. Never `plan`, because a root ticket isn't a node. A node without `kind` shows only its state. |
 | `status` | no | Linear's `statusType`: `triage`, `backlog`, `unstarted`, `started`, `completed`, or `canceled`. The default is `unstarted`. |
 | `assignee` | no | A display name. |
 | `done_when` | no | Shown when you hover over the node and in its detail panel. |
