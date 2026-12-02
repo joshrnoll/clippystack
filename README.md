@@ -12,15 +12,15 @@ I called it clippy because my nickname at work is "Sergeant Clippy." I came to t
 
 Skills reference each other by path, so install all of them.
 
-### Claude Code, Codex, pi, and OpenCode
+### Skills CLI
 
-Requires Node.js and Git. Use the [Skills CLI](https://github.com/vercel-labs/skills) to install every skill for Claude Code, Codex, pi, and OpenCode:
+Requires Node.js and Git. Use the [Skills CLI](https://github.com/vercel-labs/skills) to install every skill for all detected coding agents (such as Claude Code, Codex, pi, OpenCode, and Antigravity):
 
 ```sh
-npx skills add https://github.com/joshrnoll/clippystack.git --global --skill '*' --agent claude-code codex pi opencode -y
+npx skills add https://github.com/joshrnoll/clippystack.git --global --skill '*' -y
 ```
 
-Run the same command to update installed skills. Omit `--global` to install into the current project, or replace `'*'` with a skill name to install one skill.
+To update installed skills, add new ones, and prompt to remove any deleted upstream, run `npx skills update --global --discover` (without `-y`). Pass `--agent <name>` (or `--agent '*'` for all supported agents) to target specific agents, omit `--global` to install into the current project, or replace `'*'` with a skill name to install one skill.
 
 ### Cursor team marketplace
 
