@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="clippystack logo: a paperclip in uniform, saluting" width="200"></p>
+
 # Clippystack
 
 Skills for coding agents in `.agents/skills/`, with supporting scripts and references. Some skills require additional tools or local configuration; see each `SKILL.md`.
