@@ -10,7 +10,7 @@
 # The page's first line names its build target (<!-- html-page-target: X -->, written by build_page.py).
 # local: shot as is. artifact: the fragment is wrapped in a minimal document first. inline: a copy gets a
 # stub host theme for --mode, and the frame around it paints a blue host background, so a page background
-# that leaks shows up as a sepia band. A page without the marker is shot as local.
+# that leaks shows up as a vellum band. A page without the marker is shot as local.
 set -euo pipefail
 
 usage() { sed -n '4p' "$0" | sed 's/^# //' >&2; exit 2; }
@@ -46,7 +46,7 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# A stand-in for a host's theme variables, in a blue palette unlike the template's sepia.
+# A stand-in for a host's theme variables, in a blue palette unlike the template's vellum.
 host_theme() {
   if [[ $mode == dark ]]; then
     cat <<'CSS'

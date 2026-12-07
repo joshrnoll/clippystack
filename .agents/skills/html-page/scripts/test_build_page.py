@@ -55,8 +55,9 @@ class BuildPageTest(unittest.TestCase):
         self.assertEqual(page.splitlines()[1], "<!doctype html>")
         self.assertIn("<title>A &lt;title&gt;</title>", page)
         self.assertIn('id="mode-toggle"', page)
-        self.assertIn("background: var(--bg);", page)
-        self.assertIn("--cat-1: #6fa8dc;", page)
+        self.assertIn("html { background: var(--desk); }", page)
+        self.assertIn("background: var(--noise), var(--bg);", page)
+        self.assertIn("--cat-1: #2f62a8;", page)
 
     def test_artifact_is_a_fragment(self):
         page, _ = self.build(["--target", "artifact"])
