@@ -11,6 +11,6 @@ Feature adds behavior. Bug fix (`bug-fix.md`) corrects wrong behavior, and Refac
 5. **Write the smallest change that makes it pass** ([**principle-laziness-protocol**](../../principle-laziness-protocol/SKILL.md)). Add no refactors, options, or guards the request doesn't need. Comments follow [**principle-sensible-comments**](../../principle-sensible-comments/SKILL.md).
 6. **Verify.** Run the new test, the tests for the modules you changed, and the path a user takes when you can reach it. Name what you couldn't run ([**principle-name-what-you-didnt-check**](../../principle-name-what-you-didnt-check/SKILL.md)).
 7. **Audit the diff.** Read `git diff`. Revert every hunk that doesn't trace to the request, and keep a list of the problems you left alone.
-8. **Open the PR** with the [**pull-request**](../../pull-request/SKILL.md) skill.
+8. **Own the PR until it is ready** with the [**pull-request**](../../pull-request/SKILL.md) skill.
 
 **Reply:** the behavior you added, the module it lives in and why, how you verified it, the diff size in files and lines, the problems you noticed and left alone, and open decisions.

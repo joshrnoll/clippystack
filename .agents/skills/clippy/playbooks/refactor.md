@@ -14,6 +14,6 @@ A refactor makes a named future change easier. If you find a bug or a missing fe
 8. **Prove behavior is unchanged.** The pin and the full suite pass. For a large move, also compare old and new output on the same inputs.
 9. **Check the goal.** Show that the step 1 change is now easier, for example fewer files to touch or fewer methods to learn. If it isn't, revert.
 10. **Audit the diff.** Read `git diff`. Revert every hunk that changes behavior or doesn't serve the goal.
-11. **Open the PR** with the [**pull-request**](../../pull-request/SKILL.md) skill.
+11. **Own the PR until it is ready** with the [**pull-request**](../../pull-request/SKILL.md) skill.
 
 **Reply:** the goal, the structure before and after as a [**show-me**](../../show-me/SKILL.md) diagram, the designs you compared and the one you picked, the pin and the proof that behavior didn't change, what you deleted, and the bugs or features you left for their own task.

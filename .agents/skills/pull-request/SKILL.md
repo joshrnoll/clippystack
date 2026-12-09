@@ -17,6 +17,8 @@ A PR is **ready to open** when all four hold:
 
 Until then, the PR is yours: keep it a draft and fix whatever stands in the way. Required human approval is not part of readiness; the human review starts once you open the PR.
 
+Run the [readiness loop](#readiness-loop) every time this skill runs. Creating the draft never ends the task. A request to only write the description, to stop at a draft, or to leave the PR a draft skips step 7, not step 6: the PR stays a draft, and you still work it until it is ready or you [hand it back](#hand-the-pr-back).
+
 Requires `gh` authenticated for the repository and Python 3 for [the readiness script](scripts/pr_readiness.py). Uploading screenshots with `gh pr edit --attach` needs `gh` 2.99 or later.
 
 ## Workflow
@@ -62,7 +64,8 @@ Requires `gh` authenticated for the repository and Python 3 for [the readiness s
 
 7. Open the PR:
    - If any commit landed during the readiness loop, reread the diff and update the saved description and the PR body when they no longer match. Retake any screenshot whose state changed.
-   - Run `gh pr ready {number}` when the PR is a draft, then confirm `isDraft` is `false`.
+   - If the user asked you to stop at a draft, leave it a draft and say in the final answer that it is ready to open.
+   - Otherwise, run `gh pr ready {number}` when the PR is a draft, then confirm `isDraft` is `false`.
    - If you handed the PR back instead, leave it a draft.
 
 8. Report completion:
@@ -125,6 +128,8 @@ python3 {skill-dir}/scripts/pr_readiness.py {number} --bot {bot-login} --bot {bo
 ```
 
 It prints a JSON report and waits up to `--watch` seconds while checks, mergeability, or expected bot reviews are still pending. The exit code is `0` when ready, `1` when blocked on something you must fix, `2` when still waiting after the watch window, and `3` when the PR could not be read. `blocked` and `waiting` say why.
+
+Don't give the final answer while the script is still watching. If your harness runs it in the background, wait for it to exit before you end your turn.
 
 ### Fix what blocks it
 
