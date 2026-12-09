@@ -73,7 +73,7 @@ PNGs go to `<investigation>/graphs/<filename>.png`. The script refuses to run if
 
 ## Attaching the chart
 
-The [**clippy**](../clippy/SKILL.md) incident investigation playbook decides where the chart goes. Upload the PNG to the Notion investigation page when file upload is available. When it is not, upload the PNG to Google Drive and link it from the page. Keep the local PNG. When neither upload is available, report the local path.
+The [**clippy**](../clippy/SKILL.md) incident investigation playbook decides where the chart goes. Upload the PNG to the Notion investigation page when file upload is available. Keep the local PNG. When upload is not available, report the local path.
 
 Place the chart by intent:
 
@@ -95,7 +95,7 @@ Add a new chart below existing ones.
 
 | Mistake | Fix |
 |---|---|
-| Relative `graphs/` path used as the Notion embed | That path resolves only next to the local file. Upload the PNG, or link the Drive file, and keep the local PNG |
+| Relative `graphs/` path used as the Notion embed | That path resolves only next to the local file. Upload the PNG and keep the local PNG |
 | Passing timestamps as numbers | Set `x_is_time: true` and use ISO strings |
 | Mixing units on one chart | Split into separate charts, or use `twinx`, which is not supported yet |
 | Huge filename with spaces | Use hyphens, lowercase |

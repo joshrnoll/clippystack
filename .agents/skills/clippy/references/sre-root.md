@@ -55,7 +55,7 @@ Read `charts.root` from [**sre-config**](../../sre-config/SKILL.md). When that k
 
 Create that directory when a chart is needed. Do not add a journal file next to the PNG.
 
-Upload the PNG to the investigation page when Notion can upload a file or an image. When it cannot, upload the PNG to Google Drive and put that link on the page. Keep the local PNG in either case. When neither upload is available, keep the local PNG and report its path.
+Upload the PNG to the investigation page when Notion can upload a file or an image. Keep the local PNG either way. When Notion cannot upload it, report the local path.
 
 ## Notion operations
 
