@@ -169,7 +169,7 @@ Stop, leave the PR a draft, and report what remains only when:
 
 Run both checks before the first commit and before every push.
 
-- **Commit email.** GitHub rejects a push (`GH007`) when its commits carry an email address the account keeps private. If `gh api user --jq .email` prints nothing, the address is private, so commit with the account's noreply address, which `gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'` prints. When `git config user.email` differs, set it for this repository with `git config user.email {noreply-address}`, and amend the author of any commit you have not pushed yet.
+- **Commit email.** GitHub rejects a push (`GH007`) when its commits carry an email address the account keeps private. If `gh api user --jq .email` prints nothing, the address is private, so commit with the account's noreply address, which `gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'` prints. When `git config user.email` differs, set it for this repository with `git config user.email {noreply-address}`, and rewrite any commit you have not pushed yet so its author and committer both use it. A one-command override such as `git -c user.email=… commit` is not enough, because a later rebase or amend records the configured address as the committer.
 - **The user's name and home paths.** Never put the user's own name or an absolute home path, such as `/Users/{name}/` or `/home/{name}/`, in a commit message, PR title, PR description, or comment. Write paths relative to the repository instead. Take the name from the user's instructions or `git config user.name`. Before pushing, search the commit messages, the added lines, and the saved description:
 
   ```sh
