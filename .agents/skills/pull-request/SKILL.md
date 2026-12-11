@@ -11,13 +11,16 @@ Create or update the pull request for the current task, describe it so a reviewe
 A PR is **ready to open** when all four hold:
 
 - **Mergeable:** GitHub reports no conflicts with the base branch.
-- **Passing CI:** every check on the head commit has passed. Skipped and neutral checks count as passed.
-- **Passed bot reviews:** every review bot the repository uses has reviewed, no bot's latest review requests changes, and every bot finding has been fixed or declined with a reason and its thread resolved.
+- **Passing CI:** every check on the head commit has passed. Skipped and neutral checks count as passed. A head commit with no checks yet is not passing, unless the repository has no CI.
+- **Passed bot reviews:** every review bot the repository uses, including reviews started by a label, has reviewed the head commit, no bot's latest review requests changes, and every bot finding has been fixed or declined with a reason and its thread resolved.
 - **Screenshots:** a PR that changes UI shows each changed state in a screenshot in its description. See [Screenshots](#screenshots).
 
 Until then, the PR is yours: keep it a draft and fix whatever stands in the way. Required human approval is not part of readiness; the human review starts once you open the PR.
 
-Run the [readiness loop](#readiness-loop) every time this skill runs. Creating the draft never ends the task. A request to only write the description, to stop at a draft, or to leave the PR a draft skips step 7, not step 6: the PR stays a draft, and you still work it until it is ready or you [hand it back](#hand-the-pr-back).
+Run the [readiness loop](#readiness-loop) every time this skill runs, until the PR is ready or you [hand it back](#hand-the-pr-back). Creating the draft never ends the task, and no wording in a request or brief ends the loop early:
+
+- "Stop at a draft", "keep it a draft", and "don't mark ready" skip only step 7. The PR stays a draft, and you still finish the loop.
+- "Report back", "report check status", and "only write the description" ask for the final answer, which comes after the loop. Report the state the loop ended in, never checks or reviews that are still running.
 
 Requires `gh` authenticated for the repository and Python 3 for [the readiness script](scripts/pr_readiness.py). Uploading screenshots with `gh pr edit --attach` needs `gh` 2.99 or later.
 
@@ -29,7 +32,7 @@ Requires `gh` authenticated for the repository and Python 3 for [the readiness s
    - Never create a PR from main/master.
    - Check the worktree you most recently wrote to for a PR with `gh pr view --json url,number,title,state,isDraft,baseRefName,headRefName 2>/dev/null`.
    - If no PR exists, inspect `git status --short --branch` and the commits on the current branch.
-   - Commit task-related changes when needed, push the branch with an upstream, and create the PR as a draft with `gh pr create --draft`. Follow the repository's git safety protocol.
+   - Commit task-related changes when needed, push the branch with an upstream, and create the PR as a draft with `gh pr create --draft`. Follow the repository's git safety protocol, and run the [push checks](#push-checks) before the first commit and before every push.
    - If the PR already exists and is open for review, leave it open. Do not convert it back to a draft unless the user asks; still run the readiness loop below.
    - Ask the user to select a PR only when no work has recently been done on a worktree in this session and when the user did not direct the PR to be cut from a specific branch/worktree.
 
@@ -113,11 +116,17 @@ If neither route works, hand the PR back as [Hand the PR back](#hand-the-pr-back
 
 ### Find the review bots
 
-List the bots that review PRs in this repository before checking readiness, so a bot that has not posted yet is not mistaken for a pass:
+List the bots that review PRs in this repository before checking readiness, so a bot that has not posted yet is not mistaken for a pass. Pass each one to the script with `--bot`.
 
-- Collect reviewers from recently merged PRs with `gh pr list --state merged --limit 10 --json reviews --jq '[.[].reviews[].author.login] | unique'` and keep the bot accounts, such as `coderabbitai` or `copilot-pull-request-reviewer`.
-- Check repository configuration for review bots, such as `.coderabbit.yaml` or review workflows under `.github/workflows/`.
-- Some bots skip drafts. If an expected bot has not reviewed the draft, trigger it the way that bot documents, such as commenting `@coderabbitai review` or requesting the bot as a reviewer.
+- Collect reviewers and labels from recently merged PRs with `gh pr list --state merged --limit 20 --json reviews,labels --jq '{reviewers: [.[].reviews[].author.login] | unique, labels: [.[].labels[].name] | unique}'`. Keep the bot accounts, such as `coderabbitai`, `cubic-dev-ai`, or `copilot-pull-request-reviewer`.
+- Check repository configuration for review bots, such as `.coderabbit.yaml`, `cubic.yaml`, or review workflows under `.github/workflows/`.
+- **Review labels.** Some repositories start a review when a label is added, such as `agent-review:<name>`. Look for a label that many merged PRs share, a workflow that runs on the `labeled` event, or a note in `AGENTS.md` or `CONTRIBUTING.md`. Add the label to the draft yourself, even when the repository's guide says to add it when marking ready, and pass the account that posts the review, often `github-actions`, as `--bot`. The review runs once per labeling, so after every push remove the label and add it again:
+
+  ```sh
+  gh pr edit {number} --remove-label {label} && gh pr edit {number} --add-label {label}
+  ```
+
+- **Drafts.** A bot or CI workflow may skip drafts. It posts a skip notice, or on past PRs it ran only after they were marked ready. Trigger it on the draft the way it documents, such as commenting `@coderabbitai review` or requesting the bot as a reviewer. If it cannot run on a draft and the user did not ask for a draft, open the PR with `gh pr ready {number}`, keep working the loop, and say in the final answer that you opened it early and why. If the user asked for a draft, finish the rest of the loop, then hand the PR back. Name the review that needs an open PR, and the setting that would let it run on drafts if one exists, such as `reviews.check_drafts` in `cubic.yaml`.
 
 ### Check readiness
 
@@ -127,31 +136,44 @@ Run the script from the repository checkout, where `{skill-dir}` is the director
 python3 {skill-dir}/scripts/pr_readiness.py {number} --bot {bot-login} --bot {bot-login} --watch 1200
 ```
 
-It prints a JSON report and waits up to `--watch` seconds while checks, mergeability, or expected bot reviews are still pending. The exit code is `0` when ready, `1` when blocked on something you must fix, `2` when still waiting after the watch window, and `3` when the PR could not be read. `blocked` and `waiting` say why.
+It prints a JSON report and waits up to `--watch` seconds while checks, mergeability, or expected bot reviews of the head commit are still pending. The exit code is `0` when ready, `1` when blocked on something you must fix, `2` when still waiting after the watch window, and `3` when the PR could not be read. `blocked` and `waiting` say why.
 
-Don't give the final answer while the script is still watching. If your harness runs it in the background, wait for it to exit before you end your turn.
+The script treats a head commit with no checks as waiting, because CI may not have registered yet. It treats it as passing only when none of the last 10 merged PRs had checks either.
+
+Exit code `2` means run the script again, not stop. Keep watching until the PR is ready, something blocks it, or the same head commit has been waiting for 2 hours. Don't give the final answer while the script is still watching. If your harness runs it in the background, wait for it to exit before you end your turn.
 
 ### Fix what blocks it
 
-Handle each blocker, push, and check readiness again. Every push starts new CI and may prompt new bot reviews, so the PR is ready only when a check of the latest head commit passes.
+Handle each blocker, push, and check readiness again. Every push starts new CI and needs new bot reviews, since the script counts a bot's review only when it covers the head commit. After each push, re-add review labels and re-request review from every expected bot that does not review new commits on its own.
 
 - **Conflicts:** Fetch the base branch and rebase onto it, then push with `--force-with-lease`. Merge the base branch instead if the repository forbids force pushes or someone else has pushed to the branch. Resolve each conflict so both sides' intent survives, and rerun the affected tests before pushing.
 - **Failing checks:** Read the failure with `gh run view {run-id} --log-failed`, or open the check's URL for checks outside GitHub Actions. Reproduce it locally when practical and fix the cause. Never skip, disable, or weaken a test or check to make it pass. If the failure is unrelated to the PR, such as a flaky test or broken infrastructure, rerun it once with `gh run rerun {run-id} --failed`.
-- **Bot findings:** Read every unresolved bot thread in the report and the latest review body from each bot, since some bots put findings in the review body instead of threads. Fix each valid finding. Decline a finding only when it is wrong or outside the PR's scope, and say why in a reply. After fixing or replying, resolve the thread:
+- **Bot findings:** Read every unresolved bot thread in the report and the latest review body from each bot, since some bots put findings in the review body instead of threads. Fix each valid finding. Decline a finding only when it is wrong or outside the PR's scope, and say why in a reply. A thread GitHub marks outdated still counts: check whether a later commit fixed it, and if so, reply with that commit and resolve the thread. After fixing or replying, resolve the thread:
 
   ```sh
   gh api graphql -f query='mutation($id: ID!, $body: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $id, body: $body}) { comment { url } } }' -f id={thread-id} -f body='{reply}'
   gh api graphql -f query='mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { isResolved } } }' -f id={thread-id}
   ```
 
-  If a bot requested changes and does not review new commits on its own, re-request its review after pushing the fixes.
-
 ### Hand the PR back
 
-Stop, leave the PR a draft, and report what remains when:
+Stop, leave the PR a draft, and report what remains only when:
 
 - A fix needs a decision from the user, such as a change in scope, product behavior, or a public interface.
 - A failure unrelated to the PR persists after one rerun.
 - The same blocker survives three fix attempts.
-- An expected bot review or check is still waiting after the watch window, or CI and bots only run on PRs open for review. Ask the user before opening the PR in that case.
+- The same head commit has been waiting for 2 hours, or a review cannot run on a draft the user asked you to keep (see [Drafts](#find-the-review-bots)).
 - The PR changes UI and you could not capture or upload its screenshots. Say why, list the saved image paths in the final answer, and ask the user to drag them into the description.
+
+## Push checks
+
+Run both checks before the first commit and before every push.
+
+- **Commit email.** GitHub rejects a push (`GH007`) when its commits carry an email address the account keeps private. If `gh api user --jq .email` prints nothing, the address is private, so commit with the account's noreply address, which `gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'` prints. When `git config user.email` differs, set it for this repository with `git config user.email {noreply-address}`, and amend the author of any commit you have not pushed yet.
+- **The user's name.** Never put the user's own name in a commit message, PR title, PR description, or comment. Take the name from the user's instructions or `git config user.name`. Before pushing, search the commit messages, the added lines, and the saved description for each part of it:
+
+  ```sh
+  { git log --format=%B origin/{base}..HEAD; git diff origin/{base}...HEAD | grep '^+'; cat {output-path} 2>/dev/null; } | grep -inwE "$(git config user.name | tr ' ' '|')"
+  ```
+
+  Rewrite each hit. Keep one in the code only when the change needs it, such as a `CODEOWNERS` entry, and say so in the final answer. Check the PR title and each reply to a bot thread for the name before you post it.

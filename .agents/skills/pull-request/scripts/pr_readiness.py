@@ -3,10 +3,11 @@
 
 Usage: pr_readiness.py [PR] [--repo OWNER/NAME] [--bot LOGIN ...] [--watch SECONDS]
 
-Ready means the PR is mergeable without conflicts, every CI check passed, and
-every bot review passed: each --bot LOGIN has reviewed, no bot's latest review
-requests changes, and no bot review thread is unresolved. PR defaults to the
-current branch's PR.
+Ready means the PR is mergeable without conflicts, every CI check on the head
+commit passed, and every bot review passed: each --bot LOGIN has reviewed the
+head commit, no bot's latest review requests changes, and no bot review thread
+is unresolved. A head commit with no checks is still waiting, unless none of
+the last 10 merged PRs had checks either. PR defaults to the current branch's PR.
 
 Prints a JSON report. Exit codes:
   0  ready
@@ -26,6 +27,9 @@ import time
 QUERY = """
 query($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
+    pullRequests(states: MERGED, last: 10) { nodes {
+      commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
+    } }
     pullRequest(number: $number) {
       number url isDraft state mergeable mergeStateStatus headRefOid baseRefName
       commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { nodes {
@@ -34,7 +38,7 @@ query($owner: String!, $name: String!, $number: Int!) {
         ... on StatusContext { context state targetUrl }
       } } } } } }
       reviews(last: 100) { nodes {
-        author { __typename login } state submittedAt url commit { oid }
+        author { __typename login } state body submittedAt url commit { oid }
       } }
       reviewThreads(first: 100) { nodes {
         id isResolved isOutdated path line
@@ -75,6 +79,11 @@ def bot_login(author):
     return author["login"].removesuffix("[bot]")
 
 
+def head_rollup(pr):
+    commits = pr["commits"]["nodes"]
+    return commits[0]["commit"]["statusCheckRollup"] if commits else None
+
+
 def classify_check(node):
     if node["__typename"] == "CheckRun":
         name, url = node["name"], node["detailsUrl"]
@@ -88,11 +97,15 @@ def classify_check(node):
 
 
 def report(owner, name, number, expected_bots):
-    data = json.loads(gh(
+    return readiness(json.loads(gh(
         "api", "graphql", "-f", f"query={QUERY}",
         "-F", f"owner={owner}", "-F", f"name={name}", "-F", f"number={number}",
-    ))
-    pr = data["data"]["repository"]["pullRequest"]
+    )), expected_bots)
+
+
+def readiness(data, expected_bots):
+    repo = data["data"]["repository"]
+    pr = repo["pullRequest"]
     blocked, waiting = [], []
 
     if pr["state"] != "OPEN":
@@ -103,18 +116,21 @@ def report(owner, name, number, expected_bots):
         waiting.append("GitHub is still computing mergeability")
 
     checks = {"passed": [], "pending": [], "failed": []}
-    commits = pr["commits"]["nodes"]
-    rollup = commits[0]["commit"]["statusCheckRollup"] if commits else None
-    for node in (rollup or {}).get("contexts", {}).get("nodes", []):
+    for node in (head_rollup(pr) or {}).get("contexts", {}).get("nodes", []):
         check_name, url, status = classify_check(node)
         checks[status].append({"name": check_name, "url": url})
     if checks["failed"]:
         blocked.append(f"{len(checks['failed'])} failing check(s)")
     if checks["pending"]:
         waiting.append(f"{len(checks['pending'])} pending check(s)")
+    if not any(checks.values()) and any(head_rollup(merged) for merged in repo["pullRequests"]["nodes"]):
+        waiting.append("no checks on the head commit yet")
 
     latest = {}
     for review in pr["reviews"]["nodes"]:
+        # A bot's reply in a review thread is an empty COMMENTED review, not a review of the commit.
+        if review["state"] == "COMMENTED" and not review["body"]:
+            continue
         if is_bot(review["author"]) and review["state"] != "PENDING":
             latest[bot_login(review["author"])] = review
     bots = {
@@ -129,9 +145,9 @@ def report(owner, name, number, expected_bots):
     for login, review in bots.items():
         if review["state"] == "CHANGES_REQUESTED":
             blocked.append(f"{login} requested changes")
-    missing = [b.removesuffix("[bot]") for b in expected_bots if b.removesuffix("[bot]") not in bots]
+    missing = [b.removesuffix("[bot]") for b in expected_bots if not bots.get(b.removesuffix("[bot]"), {}).get("onHead")]
     if missing:
-        waiting.append(f"no review yet from {', '.join(missing)}")
+        waiting.append(f"no review of the head commit from {', '.join(missing)}")
 
     threads = []
     for thread in pr["reviewThreads"]["nodes"]:

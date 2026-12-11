@@ -15,4 +15,5 @@ jobs:
           python-version: '3.12'
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: python3 -m unittest discover -s .agents/skills/plan-graph/scripts -p 'test_*.py'
+      - run: python3 -m unittest discover -s .agents/skills/pull-request/scripts -p 'test_*.py'
       - run: python3 scripts/check_skill_refs.py
