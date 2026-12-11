@@ -18,7 +18,6 @@ from pathlib import Path
 
 MAX_WAIT = 1.0
 LEAD = 0.3
-RATE = 24000
 
 
 def srt_time(t):
@@ -54,21 +53,22 @@ def main(work, out):
         fh.write("ffconcat version 1.0\n")
         for f, a, b in zip(shown, times, times[1:]):
             fh.write(f"file '{work / f['f']}'\nduration {at(b) - at(a):.4f}\n")
-        fh.write(f"file '{work / shown[-1]['f']}'\n")
 
     total = at(t_end)
     voiced = all("clip" in c for c in cues)
     if voiced:
-        track = bytearray(round(total * RATE) * 2)
+        with wave.open(str(work / cues[0]["clip"])) as w:
+            rate = w.getframerate()
+        track = bytearray(round(total * rate) * 2)
         for c, r in zip(cues, log):
             with wave.open(str(work / c["clip"])) as w:
                 pcm = w.readframes(w.getnframes())
-            pos = round(at(r["start"]) * RATE) * 2
+            pos = round(at(r["start"]) * rate) * 2
             track[pos : pos + len(pcm)] = pcm[: len(track) - pos]
         with wave.open(str(work / "narration.wav"), "wb") as w:
             w.setnchannels(1)
             w.setsampwidth(2)
-            w.setframerate(RATE)
+            w.setframerate(rate)
             w.writeframes(bytes(track))
 
     srt = out.with_suffix(".srt")
@@ -92,7 +92,8 @@ def main(work, out):
         cmd += ["-map", "1:a", "-af", "loudnorm=I=-16:TP=-1.5", "-c:a", "aac", "-b:a", "160k"]
     cmd += ["-map_chapters", "2" if voiced else "1",
             "-vf", "fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
-            "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-movflags", "+faststart", str(out)]
+            "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-t", f"{total:.3f}",
+            "-movflags", "+faststart", str(out)]
     subprocess.run(cmd, check=True)
     for s, title in marks:
         print(f"{int(s // 60)}:{int(s % 60):02} {title}")

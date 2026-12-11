@@ -2,21 +2,22 @@
 # requires-python = ">=3.10,<3.13"
 # dependencies = ["kokoro-onnx>=0.4", "soundfile"]
 # ///
-"""Voice a walkthrough script with Kokoro, one clip per cue.
+"""Voice a walkthrough script locally with Kokoro, one clip per cue.
 
 Usage:
   uv run narrate.py script.json WORK_DIR [--silent]
   uv run narrate.py script.json --phonemes "Upgrade the DI first."
 
 script.json:
-  {"voice": "af_heart", "speed": 0.95,
+  {"voice": "af_heart", "speed": 1.0,
    "pronounce": {"DI": "D-I"},
    "cues": [{"text": "Caption text.", "chapter": "Optional chapter title"}]}
 
 "pronounce" swaps whole words in the spoken text only. Captions keep "text".
 Writes WORK_DIR/clips/<hash>.wav and WORK_DIR/cues.json, which records each
-cue's spoken length in seconds. --silent skips the voice and times each cue
-for reading. Model files come from $KOKORO_DIR (default ~/.cache/kokoro).
+cue's spoken length in seconds. --silent skips the voice, times each cue for
+reading, and asks the recorder for a shorter hold after each action.
+Model files come from $KOKORO_DIR (default ~/.cache/kokoro).
 """
 import argparse
 import hashlib
@@ -28,7 +29,6 @@ from pathlib import Path
 
 MODEL_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 MODEL_FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
-SAMPLE_RATE = 24000
 
 
 def load_kokoro():
@@ -70,7 +70,7 @@ def main():
     import numpy as np
     import soundfile as sf
 
-    voice, speed = spec.get("voice", "af_heart"), spec.get("speed", 0.95)
+    voice, speed = spec.get("voice", "af_heart"), spec.get("speed", 1.0)
     work = Path(args.work_dir)
     (work / "clips").mkdir(parents=True, exist_ok=True)
     kokoro = None
@@ -78,7 +78,7 @@ def main():
     for i, cue in enumerate(spec["cues"]):
         words = len(cue["text"].split())
         if args.silent:
-            cues.append({**cue, "seconds": round(max(1.5, words / 3.3), 2)})
+            cues.append({**cue, "seconds": round(max(1.0, words / 5), 2)})
             continue
         say = spoken(cue["text"], pronounce)
         name = hashlib.sha1(f"{voice}|{speed}|{say}".encode()).hexdigest()[:16] + ".wav"
@@ -86,17 +86,17 @@ def main():
         if not path.exists():
             kokoro = kokoro or load_kokoro()
             samples, rate = kokoro.create(say, voice=voice, speed=speed, lang="en-us")
-            assert rate == SAMPLE_RATE
             loud = np.where(np.abs(samples) > 0.01)[0]
             if len(loud):
                 samples = samples[max(0, loud[0] - 600) : loud[-1] + 1200]
-            sf.write(path, samples, SAMPLE_RATE, subtype="PCM_16")
+            sf.write(path, samples, rate, subtype="PCM_16")
         seconds = round(sf.info(path).duration, 3)
         wpm = words / seconds * 60
         flag = "  <- check: speaking rate is off" if not 110 <= wpm <= 220 else ""
         print(f"{i:3} {seconds:5.1f}s {wpm:4.0f} wpm  {say[:60]}{flag}")
         cues.append({**cue, "seconds": seconds, "clip": f"clips/{name}"})
-    (work / "cues.json").write_text(json.dumps({"cues": cues}, indent=1))
+    hold = {"hold": 0.6} if args.silent else {}
+    (work / "cues.json").write_text(json.dumps({**hold, "cues": cues}, indent=1))
     print(f"total {sum(c['seconds'] for c in cues):.1f}s across {len(cues)} cues")
 
 

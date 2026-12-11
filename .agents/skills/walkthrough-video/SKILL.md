@@ -10,8 +10,11 @@ Make a screen recording that a viewer can follow on the first watch. It shows re
 
 ## Requirements
 
+Check these before step 1 with `command -v ffmpeg ffprobe uv node`. If one is missing, tell the user which one and how to install it (on macOS, `brew install ffmpeg uv node`), then stop.
+
 - `ffmpeg` and `ffprobe`.
-- `uv`, which runs `scripts/narrate.py` and installs `kokoro-onnx` for it. The Kokoro model files live in `$KOKORO_DIR` (default `~/.cache/kokoro`). If they're missing, `narrate.py` prints the download commands and stops.
+- `uv`, which runs `scripts/narrate.py` and installs its Python packages on first run.
+- The Kokoro model files (about 350 MB) in `$KOKORO_DIR` (default `~/.cache/kokoro`). If they're missing, `narrate.py` prints the two `curl` commands and stops. Show those commands to the user rather than downloading 350 MB unasked.
 - Node.js, with Playwright installed in the work directory: `npm i playwright && npx playwright install --only-shell chromium`.
 
 Script paths below are relative to this skill's directory. Keep the work directory outside any repository.
@@ -44,7 +47,11 @@ Write `script.json` with one cue per action or idea, each one or two short sente
 
 ## 4. Voice it
 
-`uv run scripts/narrate.py script.json WORK_DIR` voices each cue offline with Kokoro, voice `af_heart` at speed 0.95. It prints each cue's length and speaking rate, and flags rates outside 110 to 220 words per minute, which usually means a mangled word. Clips are cached by text, so an edit re-voices only the changed cues. Don't use an operating-system voice such as `say` or espeak, which users called robotic. For a silent video, pass `--silent`.
+`uv run scripts/narrate.py script.json WORK_DIR` voices each cue with Kokoro, voice `af_heart` at speed 1.0. Don't slow it down: users found earlier videos slow. It prints each cue's length and speaking rate, and flags rates outside 110 to 220 words per minute, which usually means a mangled word or a long pause. Clips are cached by text, so an edit re-voices only the changed cues.
+
+- **Another voice.** Set `voice` to another Kokoro voice, such as `am_michael` or `bm_george`, when the user asks for one.
+- **Local only.** Generate speech on this machine. Never send the script to a cloud speech service, and don't use an operating-system voice such as `say` or espeak, which users called robotic.
+- **Silent video.** Pass `--silent`. Each cue then lasts its reading time at about 300 words per minute, and each result holds for 0.6 s instead of 1 s. A user found a silent demo right at 1.5x speed.
 
 ## 5. Isolate the environment
 
@@ -81,7 +88,7 @@ await browser.close();
 
 ## 7. Assemble
 
-`python3 scripts/assemble.py WORK_DIR OUT.mp4` writes the video and `OUT.srt` beside it, and prints the chapter timestamps. A silent wait longer than a second plays fast, and each result stays on screen for one second after it appears. Save `OUT.mp4` somewhere that survives temp-directory cleanup.
+`python3 scripts/assemble.py WORK_DIR OUT.mp4` writes the video and `OUT.srt` beside it, and prints the chapter timestamps. A silent wait longer than a second plays fast, and each result stays on screen for one second after it appears (0.6 s in a silent video). Save `OUT.mp4` somewhere that survives temp-directory cleanup.
 
 ## 8. Review before delivering
 

@@ -9,6 +9,7 @@
 //
 // A cue starts its caption and actions together. It ends `gap` seconds after
 // the narration, or `hold` seconds after the actions finish, whichever is later.
+// `hold` defaults to cues.json's "hold" (0.6 for a silent script), else 1.0.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -32,8 +33,10 @@ const caption = (page, text) =>
     el.style.display = text ? 'block' : 'none';
   }, text).catch(() => {});
 
-export async function record(page, dir, { gap = 0.3, hold = 1.0, captions = true } = {}) {
-  const { cues } = JSON.parse(readFileSync(path.join(dir, 'cues.json'), 'utf8'));
+export async function record(page, dir, { gap = 0.3, hold, captions = true } = {}) {
+  const script = JSON.parse(readFileSync(path.join(dir, 'cues.json'), 'utf8'));
+  const { cues } = script;
+  hold ??= script.hold ?? 1.0;
   mkdirSync(path.join(dir, 'frames'), { recursive: true });
   const cdp = await page.context().newCDPSession(page);
   const { width, height } = page.viewportSize();
