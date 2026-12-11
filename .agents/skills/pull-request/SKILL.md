@@ -170,10 +170,10 @@ Stop, leave the PR a draft, and report what remains only when:
 Run both checks before the first commit and before every push.
 
 - **Commit email.** GitHub rejects a push (`GH007`) when its commits carry an email address the account keeps private. If `gh api user --jq .email` prints nothing, the address is private, so commit with the account's noreply address, which `gh api user --jq '"\(.id)+\(.login)@users.noreply.github.com"'` prints. When `git config user.email` differs, set it for this repository with `git config user.email {noreply-address}`, and amend the author of any commit you have not pushed yet.
-- **The user's name.** Never put the user's own name in a commit message, PR title, PR description, or comment. Take the name from the user's instructions or `git config user.name`. Before pushing, search the commit messages, the added lines, and the saved description for each part of it:
+- **The user's name and home paths.** Never put the user's own name or an absolute home path, such as `/Users/{name}/` or `/home/{name}/`, in a commit message, PR title, PR description, or comment. Write paths relative to the repository instead. Take the name from the user's instructions or `git config user.name`. Before pushing, search the commit messages, the added lines, and the saved description:
 
   ```sh
-  { git log --format=%B origin/{base}..HEAD; git diff origin/{base}...HEAD | grep '^+'; cat {output-path} 2>/dev/null; } | grep -inwE "$(git config user.name | tr ' ' '|')"
+  { git log --format=%B origin/{base}..HEAD; git diff origin/{base}...HEAD | grep '^+'; cat {output-path} 2>/dev/null; } | grep -inE "\b($(git config user.name | tr ' ' '|'))\b|/Users/|/home/"
   ```
 
-  Rewrite each hit. Keep one in the code only when the change needs it, such as a `CODEOWNERS` entry, and say so in the final answer. Check the PR title and each reply to a bot thread for the name before you post it.
+  Rewrite each hit. Keep one in the code only when the change needs it, such as a `CODEOWNERS` entry, and say so in the final answer. Check the PR title and each reply to a bot thread the same way before you post it.
