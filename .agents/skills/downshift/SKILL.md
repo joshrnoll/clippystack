@@ -28,11 +28,12 @@ Re-explain the last substantive response for a reader one rung lower on the ladd
 
 - Open with the label `**Downshift: <reader>**` on its own line, then the explanation. The label is how the next run finds the current rung.
 - Keep the source's main point as the first thing you say.
-- Simpler means fewer ideas at once, not fewer words. At each rung, cut at least one detail the previous downshift kept that the new reader can do without, and define every term they wouldn't know.
+- Simpler means fewer ideas at once, not fewer words. At each rung, cut at least one detail the previous downshift kept that the new reader can do without.
+- Name the actual thing. Replace a vague reference such as "the test", "the gap", "this", or "the resident" with the specific thing it points to. Define every term the new reader wouldn't know in a short clause, or use plain words instead. A label the source coined and a ticket nickname need that definition at every rung, because no reader outside the thread knows them.
 - Keep it true. When a simpler version would be wrong, drop the detail instead of bending it.
 - Add no new claims about the subject. Background that a definition needs is fine.
-- Keep code blocks through rung 4, and real file, function, and command names through rung 5. From rung 6 down, use no code at all.
+- Keep code blocks through rung 4, and real file, function, and command names through rung 5. From rung 6 down, use no code at all: no code blocks, pseudocode, diffs, or config. A show-me diagram or tree labeled in everyday words is still allowed there.
 - From rung 6 down, you may use one everyday comparison when it matches how the thing actually works. This is the one exception to deslop rule 32.
 - Don't announce the rewrite ("here's a simpler version"), recap the source, or offer to go further.
 
-Write it through the [**deslop**](../deslop/SKILL.md) and [**show-me**](../show-me/SKILL.md) skills.
+Write it through the [**deslop**](../deslop/SKILL.md) and [**show-me**](../show-me/SKILL.md) skills, within the code limits above.

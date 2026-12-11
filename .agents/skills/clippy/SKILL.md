@@ -61,10 +61,10 @@ Each entry names when it applies and links its leaf skill. Read that leaf in ful
 ## Writing the reply
 
 - Apply **deslop** (`../deslop/SKILL.md`) as you draft the reply. Preserve meaning and the intended tone. Cite its rules by number and do not restate them here.
-- **One paragraph of prose, at most, per point.** If explaining something takes more than a paragraph, use the **show-me** skill for the smallest visual that makes it clear: a tree, a call graph, a diagram, a table, or a focused HTML page. Keep the prose around it to a sentence or two.
-- **Lead with the outcome.** Say what changed or what you found, and who it matters to, before any implementation detail.
-- **Cut preamble and recap.** Sentence length and hedging fall under deslop rules 28 and 24.
-- **Terse is not an excuse to drop content.** Every section a playbook's reply names stays: decisions, tradeoffs, and what remains open.
+- **One paragraph of prose, at most, per point.** If explaining something takes more than a paragraph, use the **show-me** skill for the smallest visual that makes it clear: a tree, a call graph, a diagram, a table, or a focused HTML page. Keep the prose around it to a sentence or two. Letter options (A, B, C), put the recommended one first and mark it, and write each so it makes sense when the user quotes it alone. When the options are competing designs, give each its own small visual, such as a diff, a tree, or a diagram.
+- **Open with the answer.** The first one to three plain sentences answer the literal question and state what changed or what you found, and who it matters to, before any detail. To "why wouldn't we X?", open with "No reason, we should" or the actual blocker. Cut preamble and recap. Sentence length and hedging fall under deslop rules 28 and 24.
+- **Define each internal term the first time it appears,** in a short clause, or use plain words instead. Internal terms include project jargon, ticket nicknames, labels coined in the thread such as "the gap" or n3, and design-vocabulary words such as seam, adapter, and deep module. A design-vocabulary word keeps its exact name and gets the definition.
+- **Terse is not an excuse to drop content.** Every section a playbook's reply names stays: decisions, tradeoffs, and what remains open. A reply that reports built or changed code ends with a **What behavior changes** list: what a user or caller will notice, in plain terms, apart from how you built it. When nothing changes for them, as in a refactor, say so.
 - **Every claim carries its evidence or its label.** Say whether it was measured, read in the code, inferred, or a guess. Never hand the user a check you could have run.
 - **Never fabricate a link or citation.** Link only artifacts you produced or read this session.
 
