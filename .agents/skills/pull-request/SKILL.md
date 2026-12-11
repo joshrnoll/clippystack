@@ -138,7 +138,7 @@ python3 {skill-dir}/scripts/pr_readiness.py {number} --bot {bot-login} --bot {bo
 
 It prints a JSON report and waits up to `--watch` seconds while checks, mergeability, or expected bot reviews of the head commit are still pending. The exit code is `0` when ready, `1` when blocked on something you must fix, `2` when still waiting after the watch window, and `3` when the PR could not be read. `blocked` and `waiting` say why.
 
-The script treats a head commit with no checks as waiting, because CI may not have registered yet. It treats it as passing only when none of the last 10 merged PRs had checks either.
+The script treats a head commit with no checks as waiting, because CI may not have registered yet. It treats it as passing only when none of the last 10 merged PRs had checks either, or, in a repository with no merged PRs, when the PR has no `.github/workflows` folder.
 
 Exit code `2` means run the script again, not stop. Keep watching until the PR is ready, something blocks it, or the same head commit has been waiting for 2 hours. Don't give the final answer while the script is still watching. If your harness runs it in the background, wait for it to exit before you end your turn.
 

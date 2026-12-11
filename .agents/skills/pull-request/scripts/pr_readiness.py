@@ -7,7 +7,8 @@ Ready means the PR is mergeable without conflicts, every CI check on the head
 commit passed, and every bot review passed: each --bot LOGIN has reviewed the
 head commit, no bot's latest review requests changes, and no bot review thread
 is unresolved. A head commit with no checks is still waiting, unless none of
-the last 10 merged PRs had checks either. PR defaults to the current branch's PR.
+the last 10 merged PRs had checks either, or, in a repository with no merged
+PRs, the PR has no .github/workflows. PR defaults to the current branch's PR.
 
 Prints a JSON report. Exit codes:
   0  ready
@@ -25,8 +26,9 @@ import sys
 import time
 
 QUERY = """
-query($owner: String!, $name: String!, $number: Int!) {
+query($owner: String!, $name: String!, $number: Int!, $workflows: String!) {
   repository(owner: $owner, name: $name) {
+    workflows: object(expression: $workflows) { __typename }
     pullRequests(states: MERGED, last: 10) { nodes {
       commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
     } }
@@ -100,6 +102,7 @@ def report(owner, name, number, expected_bots):
     return readiness(json.loads(gh(
         "api", "graphql", "-f", f"query={QUERY}",
         "-F", f"owner={owner}", "-F", f"name={name}", "-F", f"number={number}",
+        "-f", f"workflows=refs/pull/{number}/head:.github/workflows",
     )), expected_bots)
 
 
@@ -123,7 +126,9 @@ def readiness(data, expected_bots):
         blocked.append(f"{len(checks['failed'])} failing check(s)")
     if checks["pending"]:
         waiting.append(f"{len(checks['pending'])} pending check(s)")
-    if not any(checks.values()) and any(head_rollup(merged) for merged in repo["pullRequests"]["nodes"]):
+    merged = repo["pullRequests"]["nodes"]
+    has_ci = any(head_rollup(m) for m in merged) if merged else repo["workflows"] is not None
+    if not any(checks.values()) and has_ci:
         waiting.append("no checks on the head commit yet")
 
     latest = {}
