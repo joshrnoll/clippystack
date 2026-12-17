@@ -72,7 +72,11 @@ plan: <id>
 
 ## Steps
 
-Each step is one `pr`, `ops`, or `bug` ticket, written with [**linear-ticket**](../../linear-ticket/SKILL.md). Resolve required spikes and decisions before drafting or drawing the plan. Each step has these fields:
+Each step is one `pr`, `ops`, or `bug` ticket, written with [**linear-ticket**](../../linear-ticket/SKILL.md). Resolve required spikes and decisions before drafting or drawing the plan. The root and decision log explain the plan, but neither replaces a step's handoff. Keep the step's verified starting point, relevant decisions, required inputs, and acceptance evidence in the ticket body.
+
+For example, “Capture unsuccessful attempts” is not a handoff by itself. “Extend the existing attempt collector; keep its aggregate event unchanged. Given an attempt that ends before completion, a fixture shows it once in the attempt report and not in the completed-only summary” tells a new agent where to start, what to preserve, and what to prove without prescribing the implementation.
+
+Each step has these fields:
 
 - `parentId` set to the root ticket. A step can belong to any team.
 - The `plan:<id>` label.
