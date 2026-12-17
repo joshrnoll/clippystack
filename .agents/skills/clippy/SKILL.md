@@ -18,6 +18,7 @@ Sibling skills, principles included, live at `../<name>/SKILL.md` from this file
 - Creating or editing a Linear ticket → the [**linear-ticket**](../linear-ticket/SKILL.md) skill, every time.
 - Tracing or drawing the plan or dependencies around a Linear ticket → the [**plan-graph**](../plan-graph/SKILL.md) skill.
 - An explanation that needs more than one paragraph of prose → the [**show-me**](../show-me/SKILL.md) skill. See **Writing the reply**.
+- `/detour`, "double-click on X", or another request to learn a concept the current task depends on → [**detour**](../detour/SKILL.md). Use it during any playbook.
 - A standalone code explanation → [**how**](../how/SKILL.md) for mechanics, [**why**](../why/SKILL.md) for historical rationale, or [**teach**](../teach/SKILL.md) to combine both.
 - The user is back after time away from the thread, or asks to catch up or "where were we" → the [**catchup**](../catchup/SKILL.md) skill.
 - Any prose you write, including the reply to the user → the [**deslop**](../deslop/SKILL.md) skill.
