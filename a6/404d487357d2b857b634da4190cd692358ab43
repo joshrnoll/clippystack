@@ -1,0 +1,25 @@
+.agents/skills/clippy/SKILL.md
+  s_f4d8c0546f72f7::t_9bd4460419c60c 21
+.agents/skills/detour/SKILL.md
+  s_f4d8c0546f72f7::t_9ed19fd926c7e6 3,8,14-15,17-19,33,39,41,43,45
+  s_f4d8c0546f72f7::t_619987cc1b3bac 1-2,4-7,9-11,13,20-27,29-31,34-36,42,47
+  s_f4d8c0546f72f7::t_4a6a7d2aa34a94 12
+  s_f4d8c0546f72f7::t_9bd4460419c60c 16,28,37-38,46,48
+  s_f4d8c0546f72f7::t_cfc8e71c5f2462 32,40,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.2",
+  "base_commit_sha": "a6404d487357d2b857b634da4190cd692358ab43",
+  "prompts": {},
+  "sessions": {
+    "s_f4d8c0546f72f7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28463-499a-72a2-b910-45ba8472fe39",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Josh Noll <103843711+joshrnoll@users.noreply.github.com>"
+    }
+  }
+}
