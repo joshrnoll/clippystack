@@ -13,6 +13,8 @@ Surface architectural friction and propose **deepening opportunities**: refactor
    - Where do tightly coupled modules leak across their seams?
    - Which parts are untested, or hard to test through their current interface?
 4. Apply the deletion test to every suspected shallow module ([**principle-deep-modules**](../../principle-deep-modules/SKILL.md)). Keep candidates where deleting it would concentrate complexity, not just move it. Classify each candidate's dependencies ([**principle-two-adapters-make-a-seam**](../../principle-two-adapters-make-a-seam/SKILL.md)) and name how tests would change ([**principle-the-interface-is-the-test-surface**](../../principle-the-interface-is-the-test-surface/SKILL.md)).
+
+   For candidates that add a component or make a major architecture change, run [STRIDE threat modeling](../references/stride.md) before ranking them. Include the findings, required mitigations, and remaining risks on the candidate card.
 5. Build the report with the [**html-page**](../../html-page/SKILL.md) skill. Follow [../references/architecture-report.md](../references/architecture-report.md) for what goes on it. Each candidate card has:
    - **Files**: the files and modules involved.
    - **Problem**: why the current architecture causes friction.
