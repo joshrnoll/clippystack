@@ -11,7 +11,7 @@ Create or update the pull request for the current task, describe it so a reviewe
 A PR is **ready to open** when all four hold:
 
 - **Mergeable:** GitHub reports no conflicts with the base branch.
-- **Passing CI:** every check on the head commit has passed. Skipped and neutral checks count as passed. A head commit with no checks yet is not passing, unless the repository has no CI.
+- **Passing CI:** the checks on the head commit show no failures or pending results. Skipped and neutral checks do not block this status, but they do not prove the changed behavior was tested. A head commit with no checks yet is not passing, unless the repository has no CI.
 - **Passed bot reviews:** every review bot the repository uses, including reviews started by a label, has reviewed the head commit, no bot's latest review requests changes, and every bot finding has been fixed or declined with a reason and its thread resolved.
 - **Screenshots:** a PR that changes UI shows each changed state in a screenshot in its description. See [Screenshots](#screenshots).
 
@@ -141,6 +141,12 @@ It prints a JSON report and waits up to `--watch` seconds while checks, mergeabi
 The script treats a head commit with no checks as waiting, because CI may not have registered yet. It treats it as passing only when none of the last 10 merged PRs had checks either, or, in a repository with no merged PRs, when the PR has no `.github/workflows` folder.
 
 Exit code `2` means run the script again, not stop. Keep watching until the PR is ready, something blocks it, or the same head commit has been waiting for 2 hours. Don't give the final answer while the script is still watching. If your harness runs it in the background, wait for it to exit before you end your turn.
+
+### Verify the changed path ran
+
+For a PR that changes test selection, a conditionally run workflow, or what a check covers, inspect the relevant job or step on the current head. Use its logs or test report to confirm which command, target, and case actually ran. A green aggregate job is not evidence when the affected step skipped or selected no relevant targets.
+
+Separate CI status from change-specific verification in the handoff. For example, if a test-selection PR is green but selected zero targets, report "CI green; hosted selection behavior unverified." A focused local regression on that head can verify behavior if the acceptance criteria allow local evidence. It cannot replace required hosted or runtime evidence. If a required check of the changed behavior remains unavailable, keep the PR in draft and name the missing evidence instead of calling it ready. Do not enable unrelated jobs merely because they skipped.
 
 ### Fix what blocks it
 
