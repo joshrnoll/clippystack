@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Clippy
 
-Sibling skills, principles included, live at `../<name>/SKILL.md` from this file. Read and follow the skills a task needs. Pass this file's absolute path to subagents that need them.
+Sibling skills, principles included, live at `../<name>/SKILL.md` from this file. Read and follow the skills a task needs. For ordinary delegated work, invoke explicitly selected skills using the worker's harness-supported invocation syntax; if that is unavailable, pass the absolute skill path and tell the worker to read it. When testing an agent or workflow rather than assigning ordinary work, preserve its actual inputs per [**principle-scope-evidence-to-claim**](../principle-scope-evidence-to-claim/SKILL.md).
 
 ## Non-negotiables
 
