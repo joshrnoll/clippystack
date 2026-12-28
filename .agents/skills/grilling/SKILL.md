@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
+Before mapping the tree, read the project's terminology and relevant design docs. If the plan implements a named methodology, standard, or domain model, consult its authoritative sources for the concepts in scope. Use the user's vocabulary and distinguish established domain rules from choices the user still needs to make. Ask questions that change the plan or its constraints, not choices the plan deliberately leaves to its users. For a data contract, focus on what it must represent, validate, preserve, or guarantee.
+
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
 Format a round like so:
@@ -25,6 +27,8 @@ Format a round like so:
 Word each question so "yes" accepts your recommended answer.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+
+When the user corrects a premise or revises a settled decision, restate the updated rule and revise the affected branches before asking more questions. Retire questions whose premises are no longer true. Reopen a settled decision only if the correction changes a prerequisite that made that decision valid. Keep unrelated decisions settled.
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
 
