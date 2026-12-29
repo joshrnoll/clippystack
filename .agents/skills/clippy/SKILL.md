@@ -58,7 +58,9 @@ Each entry names when it applies and links its leaf skill. Read that leaf in ful
 
 **Just do it.** Reversible work and read-only calls proceed without asking.
 
-**Always pause** for irreversible writes, deploys, data deletion, and posting or commenting anywhere on someone's behalf.
+**Draft pull requests.** Push the task branch and open a draft PR without asking for permission. This is an exception to the posting rule below. Respect any instruction to keep work local or skip the PR.
+
+**Always pause** for irreversible writes, deploys, data deletion, comments, and other posts on someone's behalf.
 
 ## Writing the reply
 
